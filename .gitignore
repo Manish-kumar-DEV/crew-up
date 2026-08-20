@@ -1,0 +1,14 @@
+.DS_Store
+.build/
+.swiftpm/
+*.xcodeproj
+*.xcworkspace
+DerivedData/
+dist/
+*.app
+.env
+.venv-coreml/
+.venv-speaker/
+.claude/settings.local.json
+scripts/.speechbrain-cache/
+scripts/w600k_mbf.onnx
