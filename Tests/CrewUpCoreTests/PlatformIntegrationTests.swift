@@ -64,4 +64,42 @@ final class PlatformIntegrationTests: XCTestCase {
             XCTFail("upload failed: \(error.localizedDescription)")
         }
     }
+
+    /// Real fetch against a live crewup-server's GET /blocklist, decoding the
+    /// actual JSON shape it serves (app/routers/blocklist.py) — the same
+    /// "verify the interop, don't assume it" standard this file already
+    /// holds for SessionToken/ReportUploader.
+    func testLiveBlocklistFetchDecodesRealServerResponse() async throws {
+        try skipUnlessServerReachable()
+        guard let code = ProcessInfo.processInfo.environment["CREWUP_TEST_SESSION_CODE"] else {
+            throw XCTSkip("Set CREWUP_TEST_SESSION_CODE to a code from POST /sessions — see file header")
+        }
+        let token = try SessionToken.decode(code)
+        let endpoint = try XCTUnwrap(token.reportEndpoint)
+        let blocklist = await BlocklistFetcher.fetch(from: endpoint)
+        XCTAssertNotNil(blocklist, "expected a decodable blocklist from a live server")
+        XCTAssertTrue(blocklist?.bundleIDs.contains("com.cluely.app") ?? false)
+    }
+
+    /// Exercises the real wiring, not just BlocklistFetcher in isolation:
+    /// InterviewViewModel.prepareSession fires the fetch and lands the
+    /// result on `serverBlocklist` against a live server. This is the same
+    /// path RoleSetupView and IntegrityMonitor read from.
+    @MainActor
+    func testPrepareSessionPopulatesServerBlocklistFromLiveServer() async throws {
+        try skipUnlessServerReachable()
+        guard let code = ProcessInfo.processInfo.environment["CREWUP_TEST_SESSION_CODE"] else {
+            throw XCTSkip("Set CREWUP_TEST_SESSION_CODE to a code from POST /sessions — see file header")
+        }
+        let token = try SessionToken.decode(code)
+        let vm = InterviewViewModel()
+        vm.prepareSession(role: token.role, sessionID: token.sessionID, reportEndpoint: token.reportEndpoint)
+
+        // prepareSession's fetch is fire-and-forget; poll briefly for it to land.
+        for _ in 0..<50 where vm.serverBlocklist == nil {
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        let blocklist = try XCTUnwrap(vm.serverBlocklist, "blocklist never landed on the view model")
+        XCTAssertTrue(blocklist.bundleIDs.contains("com.cluely.app"))
+    }
 }

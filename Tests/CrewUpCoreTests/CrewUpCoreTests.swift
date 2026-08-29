@@ -749,3 +749,64 @@ final class LocalScoringTests: XCTestCase {
         XCTAssertGreaterThan(onTopic, offTopic)
     }
 }
+
+// MARK: - Live overlay blocklist wiring
+
+final class BlocklistFetcherTests: XCTestCase {
+    func testDerivesBlocklistURLFromReportsEndpoint() {
+        let url = BlocklistFetcher.blocklistURL(from: "http://127.0.0.1:8199/reports")
+        XCTAssertEqual(url?.absoluteString, "http://127.0.0.1:8199/blocklist")
+    }
+
+    func testDerivesBlocklistURLFromHTTPSEndpointWithPath() {
+        let url = BlocklistFetcher.blocklistURL(from: "https://crewup.example.com/api/reports")
+        XCTAssertEqual(url?.absoluteString, "https://crewup.example.com/api/blocklist")
+    }
+
+    func testMalformedEndpointReturnsNil() {
+        XCTAssertNil(BlocklistFetcher.blocklistURL(from: ""))
+    }
+
+    func testFetchFromUnreachableHostReturnsNilRatherThanThrowing() async {
+        // No server listening on this port — proves the best-effort contract:
+        // a failed fetch degrades to nil, never surfaced as an error, matching
+        // every other optional capability in this app.
+        let result = await BlocklistFetcher.fetch(from: "http://127.0.0.1:1/reports")
+        XCTAssertNil(result)
+    }
+}
+
+final class IntegrityMonitorOverlayBlocklistTests: XCTestCase {
+    @MainActor
+    func testApplyOverlayBlocklistDoesNotCrashBeforeStart() {
+        let monitor = IntegrityMonitor()
+        monitor.applyOverlayBlocklist(OverlayBlocklist(bundleIDs: ["com.evilcorp.overlay"], processNames: ["evilcorp-overlay"]))
+        // Real detection is machine-dependent (no such process is actually
+        // running here) — same limitation OverlayProcessInjectedBlocklistTests
+        // already documents. This proves the swap itself is safe.
+    }
+
+    @MainActor
+    func testApplyNilClearsBackToOfflineDefaults() {
+        let monitor = IntegrityMonitor()
+        monitor.applyOverlayBlocklist(OverlayBlocklist(bundleIDs: ["com.evilcorp.overlay"], processNames: []))
+        monitor.applyOverlayBlocklist(nil)
+        // Must not crash, and must leave the overlay detector in place —
+        // covers the per-session reset path (prepareSession/skipToSetup).
+    }
+}
+
+final class PreflightEvaluatorServerBlocklistTests: XCTestCase {
+    func testDefaultParameterStillMatchesNoBlocklistBehavior() {
+        // Backward compatibility: every pre-existing call site
+        // (RoleSetupView before this change, other tests) calls
+        // evaluateEnvironment() with no arguments and must keep working.
+        _ = PreflightEvaluator.evaluateEnvironment()
+    }
+
+    func testEvaluateEnvironmentAcceptsAServerBlocklistWithoutCrashing() {
+        let blocklist = OverlayBlocklist(bundleIDs: ["com.evilcorp.overlay"], processNames: ["evilcorp-overlay"])
+        let checks = PreflightEvaluator.evaluateEnvironment(serverBlocklist: blocklist)
+        XCTAssertNotNil(checks.first { $0.id == "apps" })
+    }
+}

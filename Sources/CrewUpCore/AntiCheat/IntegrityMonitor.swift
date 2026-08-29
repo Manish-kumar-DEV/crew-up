@@ -16,7 +16,7 @@ public final class IntegrityMonitor: ObservableObject {
     @Published public private(set) var integrityScore: Double = 1.0
     @Published public private(set) var isMonitoring: Bool = false
 
-    private let detectors: [IntegrityDetector]
+    private var detectors: [IntegrityDetector]
     private let interval: TimeInterval
     private var task: Task<Void, Never>?
     #if canImport(AppKit)
@@ -137,6 +137,24 @@ public final class IntegrityMonitor: ObservableObject {
     /// the view layer) into the same stream.
     public func record(_ finding: IntegrityFinding) {
         ingest([finding])
+    }
+
+    /// Merges org-updatable names (fetched from crewup-server's
+    /// `GET /blocklist`) into the live overlay-tool scan, or clears back to
+    /// the hard-coded offline list when passed `nil` — used at the start of
+    /// each new session so one candidate's fetched blocklist can't linger
+    /// into the next, unrelated (or offline) one on the same running app.
+    /// `detectors` is built once at init — long before a session's
+    /// `reportEndpoint` is known — so this is the seam that lets the network
+    /// tell it more names after the fact. Safe to call whether or not
+    /// `start()` has run yet; the replacement takes effect on the next
+    /// `tick()`.
+    public func applyOverlayBlocklist(_ blocklist: OverlayBlocklist?) {
+        guard let idx = detectors.firstIndex(where: { $0.category == .overlayProcess }) else { return }
+        detectors[idx] = OverlayProcessDetector(
+            extraBundleIDs: blocklist?.bundleIDs ?? [],
+            extraProcessNames: blocklist?.processNames ?? []
+        )
     }
 
     private func tick() {

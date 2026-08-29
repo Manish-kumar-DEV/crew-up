@@ -65,6 +65,20 @@ enum ProcessLister {
 
 // MARK: - Overlay / cheat-tool process detection
 
+/// The extra names fetched from crewup-server's `GET /blocklist`, carried
+/// from `InterviewViewModel` to both places that construct
+/// `OverlayProcessDetector` (the live `IntegrityMonitor` and the pre-flight
+/// `PreflightEvaluator`) so the two stay in sync.
+public struct OverlayBlocklist: Equatable, Sendable {
+    public let bundleIDs: Set<String>
+    public let processNames: Set<String>
+
+    public init(bundleIDs: Set<String>, processNames: Set<String>) {
+        self.bundleIDs = bundleIDs
+        self.processNames = processNames
+    }
+}
+
 /// Flags known interview-overlay tools by bundle identifier and process name.
 /// These render answers "under" the screen-capture layer, so the durable signal
 /// is that their *process* is running, not what's on screen.

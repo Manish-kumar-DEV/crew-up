@@ -35,6 +35,12 @@ public final class InterviewViewModel: ObservableObject {
     /// simply skipped, the same degrade-gracefully pattern as everything
     /// else that depends on an optional capability.
     @Published public private(set) var pendingReportEndpoint: String?
+    /// Org-updatable overlay-tool names fetched from crewup-server's
+    /// `GET /blocklist` once `reportEndpoint` is known. Nil until the fetch
+    /// resolves (or for offline/skipToSetup sessions, permanently) — reads
+    /// of this everywhere degrade to the hard-coded offline list, same as
+    /// every other optional capability here.
+    @Published public private(set) var serverBlocklist: OverlayBlocklist?
 
     public enum UploadState: Equatable {
         case idle
@@ -69,7 +75,25 @@ public final class InterviewViewModel: ObservableObject {
         pendingRole      = role
         pendingSessionID = sessionID
         pendingReportEndpoint = reportEndpoint
+        serverBlocklist  = nil
         phase            = .setup
+
+        // Clear any blocklist a previous session on this running app fetched —
+        // it must not leak into this one, offline or otherwise (mirrors
+        // SpeakerEmbedder.resetBaseline()'s per-session reset, same reasoning).
+        integrity.applyOverlayBlocklist(nil)
+
+        // Fire-and-forget: pre-flight (permissions, ID upload, liveness) takes
+        // far longer than one HTTP round trip, so this almost always resolves
+        // before "Begin interview" is tapped. `applyOverlayBlocklist` is safe
+        // to call whether or not the live monitor has started yet.
+        if let reportEndpoint {
+            Task {
+                guard let blocklist = await BlocklistFetcher.fetch(from: reportEndpoint) else { return }
+                serverBlocklist = blocklist
+                integrity.applyOverlayBlocklist(blocklist)
+            }
+        }
     }
 
     /// Skips code entry — goes straight to setup with no pre-filled role.
@@ -78,6 +102,8 @@ public final class InterviewViewModel: ObservableObject {
         pendingRole      = nil
         pendingSessionID = nil
         pendingReportEndpoint = nil
+        serverBlocklist  = nil
+        integrity.applyOverlayBlocklist(nil)
         phase            = .setup
     }
 

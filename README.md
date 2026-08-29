@@ -140,11 +140,6 @@ dated history behind each of these:
   placeholder.** The fixture voices used to derive it are synthetic; it
   needs calibration against real sessions before being trusted for
   auto-reject-grade findings.
-- **The overlay blocklist isn't live-fetched yet.** `crewup-server` serves
-  `/blocklist` and `OverlayProcessDetector` accepts an injected extra list,
-  but nothing wires a live fetch into a running session — needs a small
-  `IntegrityMonitor` API to swap detector config post-construction,
-  deliberately not rushed into a class ~50 tests and the whole app depend on.
 - **Endpoint Security system extension** — screen-recording-grade detection
   and real tamper resistance are a distinct, larger piece of work; the
   current detectors are user-space and can, in principle, be evaded by

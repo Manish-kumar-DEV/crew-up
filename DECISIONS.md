@@ -146,6 +146,31 @@ every entry. Re-open a settled decision only when Manish asks.
   the key alongside the existing mic/speech/camera descriptions. Found while
   capturing screenshots for the open-source readiness pass.
 
+- **2026-08-29 — Overlay blocklist live-fetch wired in, closing that
+  backlog item.** `IntegrityMonitor.detectors` was `private let`, built once
+  at `InterviewViewModel` init — long before a session's `reportEndpoint` is
+  known — so there was no seam for the network to add names after the fact.
+  Now `var`, with `IntegrityMonitor.applyOverlayBlocklist(_:)` swapping the
+  `OverlayProcessDetector` element in place (or clearing back to the offline
+  defaults when passed `nil`). New `BlocklistFetcher` (mirrors
+  `ReportUploader`'s shape) derives the blocklist URL from the session's
+  existing `reportEndpoint` (`".../reports"` → `".../blocklist"`) rather than
+  adding a second `SessionToken` field — crewup-server already serves both
+  from the same host. `InterviewViewModel.prepareSession` fires the fetch
+  fire-and-forget as soon as `reportEndpoint` is known (pre-flight takes far
+  longer than one HTTP round trip, so this almost always lands before
+  "Begin interview"); `prepareSession`/`skipToSetup` also reset the detector
+  to `nil` first, so one candidate's fetched blocklist can't leak into the
+  next session on the same running app. `PreflightEvaluator.evaluateEnvironment`
+  gained the same optional `serverBlocklist` parameter (default `nil`,
+  every existing call site/test unchanged) so the pre-flight checklist and
+  the live interview scan can't disagree about what counts as a prohibited
+  app. No crewup-server changes — `/blocklist`'s existing shape already
+  matched. Verified against a live server, not just hermetic mocks: three
+  `PlatformIntegrationTests` (URL/JSON decoding, and the full
+  `prepareSession` → fetch → `serverBlocklist` pipeline with real objects)
+  all pass against a running instance and self-skip cleanly without one.
+
 ## Open questions
 
 - Package.swift depends on speech-swift ASR models (Parakeet, Nemotron,

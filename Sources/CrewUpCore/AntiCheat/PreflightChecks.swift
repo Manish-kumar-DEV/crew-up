@@ -52,9 +52,16 @@ public enum PreflightEvaluator {
 
     /// Detectors run for the pre-flight gate. Camera/mic/vision liveness is
     /// handled separately by the live `VisionProctor` UI, not here.
-    static func environmentDetectors() -> [IntegrityDetector] {
+    /// `serverBlocklist` mirrors whatever `IntegrityMonitor.applyOverlayBlocklist`
+    /// picked up from `GET /blocklist`, so the pre-flight checklist — which
+    /// re-scans every 2s while still on the setup screen — doesn't disagree
+    /// with the live interview scan about what counts as a prohibited app.
+    static func environmentDetectors(serverBlocklist: OverlayBlocklist? = nil) -> [IntegrityDetector] {
         [
-            OverlayProcessDetector(),
+            OverlayProcessDetector(
+                extraBundleIDs: serverBlocklist?.bundleIDs ?? [],
+                extraProcessNames: serverBlocklist?.processNames ?? []
+            ),
             ScreenSharingDetector(),
             SecondaryDisplayDetector(),
             VirtualMachineDetector(),
@@ -80,8 +87,8 @@ public enum PreflightEvaluator {
         }
     }
 
-    public static func evaluateEnvironment() -> [PreflightCheck] {
-        evaluate(findings: environmentDetectors().flatMap { $0.scan() })
+    public static func evaluateEnvironment(serverBlocklist: OverlayBlocklist? = nil) -> [PreflightCheck] {
+        evaluate(findings: environmentDetectors(serverBlocklist: serverBlocklist).flatMap { $0.scan() })
     }
 
     /// The gate: "Begin interview" is allowed only when no check is `blocked`.

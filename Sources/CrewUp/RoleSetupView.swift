@@ -690,7 +690,7 @@ struct RoleSetupView: View {
     }
 
     private func runEnvironmentCheck() {
-        preflightChecks = PreflightEvaluator.evaluateEnvironment()
+        preflightChecks = PreflightEvaluator.evaluateEnvironment(serverBlocklist: vm.serverBlocklist)
     }
 }
 
