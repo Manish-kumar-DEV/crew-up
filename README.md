@@ -131,6 +131,12 @@ the local heuristic scorer.
   from the original Python runs, so the conversion itself is tested, not
   just the surrounding Swift plumbing.
 
+## Evaluation
+
+[`eval/`](eval/) measures the voice-match check and the speech models on real,
+Indian-accented speech, with confidence intervals. Results are not published
+yet; the voice-match cutoff stays a placeholder until they are.
+
 ## Known gaps
 
 Documented here rather than glossed over — see `DECISIONS.md` for the full,

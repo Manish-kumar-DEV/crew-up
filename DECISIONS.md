@@ -172,6 +172,10 @@ The project's memory. Append, don't rewrite; date every entry. Re-open a settled
 
 - **2026-12-29 — Git is in use; the 2026-07-07 "no git" entry no longer applies.**
   Both repos have been public on GitHub since August.
+- **2026-12-29 — `eval/` added to measure the models on real speech.** It covers
+  the voice-match check and the 12 speech models. The benchmark is a separate
+  Swift package so it can't break the app's build. No thresholds or penalties
+  changed: `similarityThreshold` stays at 0.40 until there are results.
 
 ## Open questions
 
