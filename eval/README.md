@@ -60,14 +60,18 @@ python score_asr.py data/asr.jsonl results/asr/*.jsonl --out results/asr
 `--build-system native` avoids compiling MLX's shaders, which fails in Xcode 27
 unless its Metal Toolchain component is installed.
 
-`qwen3-asr-0.6b` also needs MLX's shader file beside the binary. Run
-`../scripts/build-app.sh`, then
-`cp ../dist/CrewUp.app/Contents/MacOS/mlx.metallib asr-bench/.build/release/`.
+Run the loop twice and keep the second run: the first load includes the download
+and Core ML's one-off setup, which can take minutes.
+
+`qwen3-asr-0.6b` also needs MLX's shader file beside the binary. Copy it from a
+built app: `cp ../dist/CrewUp.app/Contents/MacOS/mlx.metallib asr-bench/.build/release/`.
 
 ## What these numbers don't show
 
 - Svarah speakers are not in a job interview, and most clips from one person
   probably share a microphone. A candidate who changes headset will score worse.
+- Each speaker is checked on at most 60 s of speech (`--max-windows 20`). A real
+  interview has more, so honest candidates would be flagged more often than shown.
 - Impostors here are random other people, not someone imitating the candidate.
 - Streaming models are fed audio as fast as they accept it. The speed column is
   throughput, not the delay a candidate sees.
