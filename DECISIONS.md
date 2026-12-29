@@ -1,7 +1,6 @@
 # Decisions & backlog
 
-The project's memory — there is no git history. Append, don't rewrite; date
-every entry. Re-open a settled decision only when Manish asks.
+The project's memory. Append, don't rewrite; date every entry. Re-open a settled decision only when Manish asks.
 
 ## Settled
 
@@ -170,6 +169,9 @@ every entry. Re-open a settled decision only when Manish asks.
   `PlatformIntegrationTests` (URL/JSON decoding, and the full
   `prepareSession` → fetch → `serverBlocklist` pipeline with real objects)
   all pass against a running instance and self-skip cleanly without one.
+
+- **2026-12-29 — Git is in use; the 2026-07-07 "no git" entry no longer applies.**
+  Both repos have been public on GitHub since August.
 
 ## Open questions
 

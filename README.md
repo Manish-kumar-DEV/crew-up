@@ -38,12 +38,12 @@ time before the candidate can start.*
   3-second voice baseline at setup and compares it against the candidate's
   answers throughout the interview, flagging a second voice answering on
   their behalf as hard evidence, independent of face-based checks.
-- **On-device transcription — an 11-model ASR picker, not a single fixed
+- **On-device transcription — a 12-model ASR picker, not a single fixed
   engine.** `MicrophoneTranscriber` streams live audio through a
   user-selectable on-device model: Parakeet EOU 120M (CoreML INT8, the
   default, live word-by-word with automatic end-of-utterance detection),
   Nemotron 3.5 (76 languages, streaming), Parakeet TDT v3, **Qwen3-ASR 0.6B
-  (MLX, 4-bit)**, Omnilingual 300M (1,672 languages), and 8 WhisperKit sizes
+  (MLX, 4-bit)**, Omnilingual 300M (1,672 languages), and 7 WhisperKit models
   from Tiny to Large v3 — mixing CoreML and MLX backends depending on the
   model. All run fully offline after their one-time download.
 - **Screening report** — knowledge score, integrity score, recommendation
@@ -119,7 +119,7 @@ the local heuristic scorer.
 
 ## Model choice
 
-- **Transcription** — the 11-model on-device ASR catalog above
+- **Transcription** — the 12-model on-device ASR catalog above
   (`MicrophoneTranscriber.swift`, `ASRModelCatalog.swift`), selected per
   session and downloaded on demand; nothing leaves the device.
 - **Scoring & questions** — Claude (`claude-sonnet-4-6`) with adaptive
