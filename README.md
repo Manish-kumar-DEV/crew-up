@@ -37,7 +37,8 @@ time before the candidate can start.*
   (192-dim speaker embedding, mel-frontend traced into the graph) enrolls a
   3-second voice baseline at setup and compares it against the candidate's
   answers throughout the interview, flagging a second voice answering on
-  their behalf as hard evidence, independent of face-based checks.
+  their behalf, independent of face-based checks. Until it is calibrated, a
+  mismatch leads to human review, never an automatic reject.
 - **On-device transcription — a 12-model ASR picker, not a single fixed
   engine.** `MicrophoneTranscriber` streams live audio through a
   user-selectable on-device model: Parakeet EOU 120M (CoreML INT8, the
@@ -144,8 +145,9 @@ dated history behind each of these:
 
 - **Voice-mismatch `similarityThreshold` (0.40) is an uncalibrated
   placeholder.** The fixture voices used to derive it are synthetic; it
-  needs calibration against real sessions before being trusted for
-  auto-reject-grade findings.
+  needs calibration against real sessions. Until then, neither it nor the
+  AI-generated-answer check can cause an automatic reject; those cases go to
+  human review.
 - **Endpoint Security system extension** — screen-recording-grade detection
   and real tamper resistance are a distinct, larger piece of work; the
   current detectors are user-space and can, in principle, be evaded by

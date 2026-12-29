@@ -176,6 +176,14 @@ The project's memory. Append, don't rewrite; date every entry. Re-open a settled
   the voice-match check and the 12 speech models. The benchmark is a separate
   Swift package so it can't break the app's build. No thresholds or penalties
   changed: `similarityThreshold` stays at 0.40 until there are results.
+- **2026-12-29 — Unvalidated signals can't auto-reject.** `.voiceMismatch` plus
+  `.aiGeneratedAnswer` scored 0.30, an automatic reject, though neither has a
+  measured error rate. `InterviewEngine.recommend(knowledge:findings:)` now
+  turns a reject that depends on `IntegrityScoring.unvalidatedCategories` into a
+  review. The score is unchanged, so the reviewer still sees both flags. Making
+  them soft categories was rejected: with a Bluetooth headset (0.15) the pair
+  would still have rejected. A category leaves the set once its error rates are
+  published in `eval/` and its cutoff was chosen from them.
 - **2026-12-29 — Core ML models live in `Sources/CrewUp/Models/`,** copied as a
   folder. Xcode 27's default build system tries to generate code for a
   `.mlpackage` listed directly as a resource, and fails.

@@ -55,8 +55,9 @@ camera is fine — no need to ask first.
   mic), TheBoringNotch (capture-hidden window), and the second display.
   True positives from Manish's own tools — not detector bugs.
 - Tests encode product policy: soft behavioural findings cap at 0.45 combined
-  (review-only); only hard evidence can auto-reject. Never weaken these tests
-  to make a change pass.
+  (review-only); only hard evidence can auto-reject, and not the unvalidated
+  signals (voice mismatch, AI-generated answer). Never weaken these tests to
+  make a change pass.
 
 ## Working with Manish on this repo
 

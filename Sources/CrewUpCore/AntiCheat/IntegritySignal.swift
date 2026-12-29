@@ -79,6 +79,14 @@ public enum IntegrityScoring {
         .backgroundAudio, .faceAbsent, .livenessAnomaly,
     ]
 
+    /// Signals with no measured error rate on real candidates. They count fully
+    /// towards the score, but `InterviewEngine.recommend` never auto-rejects
+    /// because of them. Remove one only once its error rates are published in
+    /// `eval/` and its cutoff was chosen from them.
+    public static let unvalidatedCategories: Set<IntegrityCategory> = [
+        .voiceMismatch, .aiGeneratedAnswer,
+    ]
+
     /// Cap on the combined penalty from soft categories. Behavioural signals
     /// alone route the candidate to human review (score ≥ 0.55) but can never
     /// cross the auto-reject line (0.5) — only hard evidence (overlay tools,
