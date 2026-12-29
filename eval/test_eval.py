@@ -46,6 +46,13 @@ def test_benchmark_pins_the_app_versions():
     package = (BENCH / "Package.swift").read_text()
     assert pins["speech-swift"]["revision"] in package
     assert f'exact: "{pins["whisperkit"]["version"]}"' in package
+    bench = json.loads((BENCH / "Package.resolved").read_text())["pins"]
+    assert {p["identity"]: p["state"]["revision"] for p in bench} == {k: s["revision"] for k, s in pins.items()}
+
+
+def test_benchmark_name_does_not_clash_with_speech_swift():
+    # speech-swift has its own "asr-bench" executable, built into the same folder.
+    assert re.search(r'executableTarget\(\s*name: "crewup-asr-bench"', (BENCH / "Package.swift").read_text())
 
 
 @pytest.mark.parametrize("scores,expected", [

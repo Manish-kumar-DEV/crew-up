@@ -2,7 +2,8 @@
 import PackageDescription
 
 // A separate package so benchmarking never affects the app's own build.
-// Versions match the app's Package.resolved; test_eval.py checks that.
+// Package.resolved is a copy of the app's, so both run the same library versions;
+// test_eval.py checks that.
 let package = Package(
     name: "asr-bench",
     platforms: [.macOS("15.0")],
@@ -12,8 +13,10 @@ let package = Package(
         .package(url: "https://github.com/argmaxinc/WhisperKit", exact: "1.0.0"),
     ],
     targets: [
+        // Not "asr-bench": speech-swift builds a tool with that name into the same
+        // folder, and it would overwrite this one.
         .executableTarget(
-            name: "asr-bench",
+            name: "crewup-asr-bench",
             dependencies: [
                 .product(name: "ParakeetStreamingASR", package: "speech-swift"),
                 .product(name: "NemotronStreamingASR", package: "speech-swift"),

@@ -13,10 +13,13 @@ No results are published yet.
 
 ```sh
 cd eval
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+uv venv --python 3.12 .venv && source .venv/bin/activate
+uv pip install -r requirements.txt
 python -m pytest -q
 ```
+
+Use Python 3.12. On 3.14, coremltools 9.0 installs but cannot load the speaker
+model, and the tests still pass because they never load it.
 
 ## Data
 
@@ -47,12 +50,15 @@ reported number.
 ## Speech to text
 
 ```sh
-cd asr-bench && swift build -c release && cd ..
+cd asr-bench && swift build -c release --build-system native && cd ..
 for m in parakeet-eou-120m parakeet-tdt-v3 whisper-small-en whisper-large-v3-turbo; do
-  asr-bench/.build/release/asr-bench data/asr.jsonl $m results/asr/$m.jsonl
+  asr-bench/.build/release/crewup-asr-bench data/asr.jsonl $m results/asr/$m.jsonl
 done
 python score_asr.py data/asr.jsonl results/asr/*.jsonl --out results/asr
 ```
+
+`--build-system native` avoids compiling MLX's shaders, which fails in Xcode 27
+unless its Metal Toolchain component is installed.
 
 `qwen3-asr-0.6b` also needs MLX's shader file beside the binary. Run
 `../scripts/build-app.sh`, then
@@ -65,4 +71,9 @@ python score_asr.py data/asr.jsonl results/asr/*.jsonl --out results/asr
 - Impostors here are random other people, not someone imitating the candidate.
 - Streaming models are fed audio as fast as they accept it. The speed column is
   throughput, not the delay a candidate sees.
+- Streaming models can lose the last word when a clip ends right on it, because
+  the library processes only one chunk when the stream closes. The app does the same,
+  but a candidate usually pauses before pressing Stop. Batch models are unaffected.
+- Nemotron picks its own language, as in the app, and can write Indian-accented
+  English in Devanagari. Those words count as errors.
 - Peak memory excludes what macOS charges to its Neural Engine service.

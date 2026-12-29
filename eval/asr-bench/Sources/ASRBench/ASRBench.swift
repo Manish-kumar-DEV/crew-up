@@ -10,7 +10,7 @@ import WhisperKit
 
 /// Runs one of the app's speech models over a manifest and writes JSONL.
 ///
-///     asr-bench <manifest.jsonl> <model-id> <out.jsonl>
+///     crewup-asr-bench <manifest.jsonl> <model-id> <out.jsonl>
 ///
 /// One model per process, so the peak-memory figure belongs to that model alone.
 /// Each engine is driven the way `MicrophoneTranscriber` drives it.
@@ -44,7 +44,7 @@ struct ASRBench {
     static func run() async throws {
         let args = CommandLine.arguments
         guard args.count == 4 else {
-            throw BenchError("usage: asr-bench <manifest.jsonl> <model-id> <out.jsonl>")
+            throw BenchError("usage: crewup-asr-bench <manifest.jsonl> <model-id> <out.jsonl>")
         }
         let clips = try String(contentsOfFile: args[1], encoding: .utf8)
             .split(separator: "\n")
