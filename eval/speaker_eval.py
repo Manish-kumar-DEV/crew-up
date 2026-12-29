@@ -22,7 +22,7 @@ import numpy as np
 from common import SAMPLE_RATE, bootstrap_ci, load_audio, read_jsonl
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-MODEL = REPO / "Sources/CrewUp/EcapaTDNN.mlpackage"
+MODEL = REPO / "Sources/CrewUp/Models/EcapaTDNN.mlpackage"
 GOLDEN = REPO / "Tests/CrewUpCoreTests/Fixtures/speaker_golden.json"
 
 # Values copied from the app. test_eval.py fails if they drift apart.

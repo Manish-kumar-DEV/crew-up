@@ -185,6 +185,6 @@ Done.
   Model:  {out_path}
   Golden: {golden_path}
 
-Next: copy EcapaTDNN.mlpackage into Sources/CrewUp/ (bundled like
+Next: copy EcapaTDNN.mlpackage into Sources/CrewUp/Models/ (bundled like
 MobileFaceNet.mlpackage) and run swift test.
 """)
