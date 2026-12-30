@@ -35,8 +35,9 @@ let package = Package(
             name: "CrewUp",
             dependencies: ["CrewUpCore"],
             resources: [
-                .copy("MobileFaceNet.mlpackage"),
-                .copy("EcapaTDNN.mlpackage"),
+                // A folder, not the .mlpackage files themselves: Xcode 27's build
+                // system tries to generate code for a listed .mlpackage and fails.
+                .copy("Models"),
                 .copy("AppIcon.icns"),
                 .copy("AppIcon-source.png"),
             ]

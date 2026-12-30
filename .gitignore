@@ -12,3 +12,8 @@ dist/
 .claude/settings.local.json
 scripts/.speechbrain-cache/
 scripts/w600k_mbf.onnx
+eval/.venv/
+eval/data/
+eval/results/asr/
+eval/asr-bench/.build/
+__pycache__/

@@ -191,7 +191,7 @@ public struct InterviewEngine: Sendable {
         let scored = exchanges.compactMap { $0.answer?.localScore }
         let knowledgeScore = scored.isEmpty ? 0.0 : scored.reduce(0, +) / Double(scored.count)
         let integrityScore = IntegrityScoring.score(for: integrityFindings)
-        let recommendation = Self.recommend(knowledge: knowledgeScore, integrity: integrityScore)
+        let recommendation = Self.recommend(knowledge: knowledgeScore, findings: integrityFindings)
         let summary = await summarize(
             role: role,
             exchanges: exchanges,
@@ -208,6 +208,17 @@ public struct InterviewEngine: Sendable {
             recommendation: recommendation,
             summary: summary
         )
+    }
+
+    /// The recommendation for a finished session. A reject that depends on
+    /// signals with no measured error rate becomes a human review instead; the
+    /// integrity score still counts them, so the reviewer sees the full picture.
+    public static func recommend(knowledge: Double, findings: [IntegrityFinding]) -> ScreeningReport.Recommendation {
+        let result = recommend(knowledge: knowledge, integrity: IntegrityScoring.score(for: findings))
+        guard result == .reject else { return result }
+        let validated = findings.filter { !IntegrityScoring.unvalidatedCategories.contains($0.category) }
+        let withoutThem = recommend(knowledge: knowledge, integrity: IntegrityScoring.score(for: validated))
+        return withoutThem == .reject ? .reject : .review
     }
 
     public static func recommend(knowledge: Double, integrity: Double) -> ScreeningReport.Recommendation {

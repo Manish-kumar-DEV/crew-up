@@ -1,0 +1,5 @@
+numpy
+soundfile
+whisper-normalizer
+pytest
+coremltools>=8.0; sys_platform == "darwin"

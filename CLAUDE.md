@@ -5,14 +5,14 @@ OS-layer cheat detection + a Claude-driven adaptive interview. The desktop
 anti-cheat is the moat; the multi-tenant platform and job board are Phase 2.
 
 **Read `DECISIONS.md` before proposing architecture changes or re-opening a
-past choice — settled decisions and the backlog live there (there is no git
-history). Append to it when a new decision is settled.**
+past choice — settled decisions and the backlog live there. Append to it when a
+new decision is settled.**
 
 ## Hard facts
 
 - Swift 5.9 SwiftPM package. Requires macOS 26 + Xcode 26 (SpeechAnalyzer).
-- **Not a git repository, deliberately. Never suggest `git init` or commits.**
-  There is no undo — prefer targeted edits over wholesale file rewrites.
+- Prefer targeted edits over wholesale file rewrites, and small commits that each
+  explain one decision.
 - Claude calls: raw `POST /v1/messages` in `ClaudeClient.swift` (Swift has no
   official SDK), model `claude-sonnet-4-6`. Without a key the app degrades to
   offline fallback questions + the heuristic scorer — that path must keep working.
@@ -55,13 +55,13 @@ camera is fine — no need to ask first.
   mic), TheBoringNotch (capture-hidden window), and the second display.
   True positives from Manish's own tools — not detector bugs.
 - Tests encode product policy: soft behavioural findings cap at 0.45 combined
-  (review-only); only hard evidence can auto-reject. Never weaken these tests
-  to make a change pass.
+  (review-only); only hard evidence can auto-reject, and not the unvalidated
+  signals (voice mismatch, AI-generated answer). Never weaken these tests to
+  make a change pass.
 
 ## Working with Manish on this repo
 
-- He's new to Swift (Python/TS background). When a change hinges on a Swift or
-  macOS concept — actor isolation, `@MainActor`, Sendable, TCC permissions —
+- When a change hinges on a Swift or macOS concept — actor isolation, `@MainActor`, Sendable, TCC permissions —
   explain it in a line or two as you go.
 - README vs code conflicts (e.g. README says MLX was dropped; Package.swift
   pulls in Qwen3ASR/MLX): don't silently fix either side. Surface the conflict

@@ -29,9 +29,9 @@ struct CrewUpApp: App {
                     // load(). Bundle.allBundles doesn't see the sibling .bundle until it's
                     // explicitly accessed here.
                     FaceEmbedder.shared.modelURL = Bundle.module.url(
-                        forResource: "MobileFaceNet", withExtension: "mlpackage")
+                        forResource: "MobileFaceNet", withExtension: "mlpackage", subdirectory: "Models")
                     SpeakerEmbedder.shared.modelURL = Bundle.module.url(
-                        forResource: "EcapaTDNN", withExtension: "mlpackage")
+                        forResource: "EcapaTDNN", withExtension: "mlpackage", subdirectory: "Models")
                     SpeakerEmbedder.shared.load()
                     transcriber.preload()
                 }

@@ -37,13 +37,14 @@ time before the candidate can start.*
   (192-dim speaker embedding, mel-frontend traced into the graph) enrolls a
   3-second voice baseline at setup and compares it against the candidate's
   answers throughout the interview, flagging a second voice answering on
-  their behalf as hard evidence, independent of face-based checks.
-- **On-device transcription — an 11-model ASR picker, not a single fixed
+  their behalf, independent of face-based checks. Until it is calibrated, a
+  mismatch leads to human review, never an automatic reject.
+- **On-device transcription — a 12-model ASR picker, not a single fixed
   engine.** `MicrophoneTranscriber` streams live audio through a
   user-selectable on-device model: Parakeet EOU 120M (CoreML INT8, the
   default, live word-by-word with automatic end-of-utterance detection),
   Nemotron 3.5 (76 languages, streaming), Parakeet TDT v3, **Qwen3-ASR 0.6B
-  (MLX, 4-bit)**, Omnilingual 300M (1,672 languages), and 8 WhisperKit sizes
+  (MLX, 4-bit)**, Omnilingual 300M (1,672 languages), and 7 WhisperKit models
   from Tiny to Large v3 — mixing CoreML and MLX backends depending on the
   model. All run fully offline after their one-time download.
 - **Screening report** — knowledge score, integrity score, recommendation
@@ -119,7 +120,7 @@ the local heuristic scorer.
 
 ## Model choice
 
-- **Transcription** — the 11-model on-device ASR catalog above
+- **Transcription** — the 12-model on-device ASR catalog above
   (`MicrophoneTranscriber.swift`, `ASRModelCatalog.swift`), selected per
   session and downloaded on demand; nothing leaves the device.
 - **Scoring & questions** — Claude (`claude-sonnet-4-6`) with adaptive
@@ -131,6 +132,12 @@ the local heuristic scorer.
   from the original Python runs, so the conversion itself is tested, not
   just the surrounding Swift plumbing.
 
+## Evaluation
+
+[`eval/`](eval/) measures the voice-match check and the speech models on real,
+Indian-accented speech, with confidence intervals. Results are not published
+yet; the voice-match cutoff stays a placeholder until they are.
+
 ## Known gaps
 
 Documented here rather than glossed over — see `DECISIONS.md` for the full,
@@ -138,8 +145,9 @@ dated history behind each of these:
 
 - **Voice-mismatch `similarityThreshold` (0.40) is an uncalibrated
   placeholder.** The fixture voices used to derive it are synthetic; it
-  needs calibration against real sessions before being trusted for
-  auto-reject-grade findings.
+  needs calibration against real sessions. Until then, neither it nor the
+  AI-generated-answer check can cause an automatic reject; those cases go to
+  human review.
 - **Endpoint Security system extension** — screen-recording-grade detection
   and real tamper resistance are a distinct, larger piece of work; the
   current detectors are user-space and can, in principle, be evaded by
